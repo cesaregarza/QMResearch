@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten carts and the golden ratio | QMResearch</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f8f5; --ink: #142f41; --quiet: #466274; --rule: #c9d7d9;
+    --plot: #fff; --accent: #006f67; --warm: #a4461b; --accent-soft: #e3f1ec;
+    --highlight: #91532a; --neutral: #8099a4; --track: #cad6dc;
+    --panel: #eef3f4; --light: #fff; --wheel: #233d4a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #101c23; --ink: #e7f1f6; --quiet: #afc4ce; --rule: #38515e;
+      --plot: #152731; --accent: #79ded1; --warm: #ffaf81; --accent-soft: #224340;
+      --highlight: #ffb18c; --neutral: #78929e; --track: #405b66;
+      --panel: #203641; --light: #101c23; --wheel: #bfd3dc;
+    }
+  }
+  * {box-sizing: border-box}
+  body {margin: 0; background: var(--paper); color: var(--ink);
+        font: 16px/1.45 system-ui,sans-serif; font-variant-numeric: tabular-nums}
+  main {width: min(930px, 100%); margin: auto; padding: clamp(14px,4vw,36px)}
+  header, .row {display:flex; align-items:center; justify-content:space-between;
+                gap: 12px; flex-wrap:wrap}
+  header {color:var(--quiet); font-size:12px; border-bottom:1px solid var(--rule);
+          padding-bottom:12px}
+  header b {color:var(--accent); letter-spacing:.16em; font-size:12px}
+  h1 {font: 600 clamp(29px,5vw,44px)/1.1 Georgia,serif; letter-spacing:-.035em;
+      margin:22px 0 8px}
+  p {margin:0}
+  .intro {font-size:16px; color:var(--quiet); margin-bottom:22px}
+  .intro strong {color:var(--ink)}
+  button,input {font:inherit; accent-color:var(--accent)}
+  button {cursor:pointer; color:var(--ink); background:var(--plot); padding:7px;
+          border:1px solid var(--rule); border-radius:6px; min-height:44px;
+          line-height:1.2; font-variant-numeric:tabular-nums}
+  button:hover:not(:disabled) {border-color:var(--accent)}
+  button[aria-pressed="true"], #play {background:var(--accent); color:var(--light);
+       border-color:var(--accent);font-weight:650}
+  button:disabled, input:disabled {opacity:.5; cursor:default}
+  .label {font-weight:650; font-size:14px}
+  #hz {font-size:15px; font-weight:550; color:var(--accent)}
+  #modes {display:grid; grid-template-columns:repeat(10,1fr); gap:6px; margin:8px 0 16px}
+  figure {margin:0; background:var(--plot); border:1px solid var(--rule);
+          border-radius:10px; overflow:hidden}
+  #track {display:block; width:100%; height:146px}
+  .legend {display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+           padding:14px 6px 0; font-size:13px; color:var(--quiet)}
+  .legend i {display:inline-block; width:21px; margin:0 6px 3px 0;
+             background:var(--neutral); height:2px}
+  .legend .bright {height:4px; margin-bottom:2px; background:var(--accent)}
+  .caption {margin:0 5%; color:var(--quiet); text-align:center; font-size:13px}
+  #gaps {display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(6px,3vw,26px);
+         text-align:center; padding:10px 5% 18px}
+  .gap {min-width:0}
+  .pair {color:var(--quiet); font-size:13px}
+  .reading {font-size:clamp(15px,3vw,23px); letter-spacing:-.03em; font-weight:600;
+            color:var(--accent); margin:3px 0}
+  .meter {height:9px; background:var(--panel); position:relative; margin:6px 0}
+  .meter::after {content:''; position:absolute; width:1px; background:var(--quiet);
+                 inset:-2px auto -2px 50%}
+  .meter span {display:block; position:absolute; top:0; bottom:0; background:var(--accent)}
+  .negative .reading {color:var(--warm)}
+  .negative .meter span {background:var(--warm)}
+  .transport {display:flex; align-items:center; gap:16px; padding:14px 5%;
+              border-top:1px solid var(--rule); background:var(--panel)}
+  #play {min-width:92px}
+  .transport label {flex:1; min-width:0; font-size:13px; font-weight:550}
+  #degrees {float:right; font-weight:400}
+  #phase {display:block; width:100%; margin:3px 0 0; min-width:0; height:23px}
+  .interpret {display:grid; grid-template-columns: minmax(170px,1fr) 2fr;
+              gap:24px; margin:22px 0; align-items:center}
+  #root {font: 600 clamp(19px,3.1vw,26px)/1.3 Georgia,serif; color:var(--accent)}
+  .interpret .label {font-size:12px; color:var(--quiet); margin-bottom:3px}
+  #explain {font-size:15px}
+  details {padding:12px 0; border-top:1px solid var(--rule); color:var(--quiet);
+           line-height:1.55; font-size:14px}
+  summary {cursor:pointer; color:var(--ink); font-weight:550}
+  details p {margin-top:8px}
+  @media (max-width:575px) {
+    #modes {grid-template-columns:repeat(5,1fr)}
+    .intro {font-size:15px; margin-bottom:15px}
+    #track {height:108px}
+    .legend {font-size:12px; gap:10px}
+    .legend i {width:14px}
+    .interpret {display:block; margin:16px 0}
+    #explain {margin-top:6px}
+    #gaps {padding:8px 3% 13px}
+    .transport {padding:12px 4%; gap:12px}
+    #play {min-width:72px; font-size:15px}
+    header {gap:6px}
+    header b,header {font-size:11px}
+    .caption,.pair {font-size:12px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header><b>QMRESEARCH</b><span>Mechanics &nbsp; / &nbsp; Free ends</span></header>
+  <h1>Ten carts and the golden ratio</h1>
+  <p class="intro">Compare <strong>modes 1 and 3</strong>. When the first colored spring
+    stretches, what happens to the two in the middle?</p>
+  <div class="row"><span class="label" id="modelabel">Normal mode</span>
+    <span id="hz" aria-live="polite"></span></div>
+  <div id="modes" role="group" aria-labelledby="modelabel"></div>
+  <figure aria-label="Motion of ten equal carts connected by alternating springs">
+    <div class="legend">
+      <span><i></i>Within a pair</span><span><i class="bright"></i>Between pairs</span>
+    </div>
+    <svg id="track" role="img" aria-label="Ten numbered carts. Ticks below the rail mark their resting positions."></svg>
+    <figcaption class="caption">Change in length between pairs (mm)</figcaption>
+    <div id="gaps"></div>
+    <div class="transport">
+      <button id="play" type="button">Play</button>
+      <label for="phase">Phase <span id="degrees">0°</span>
+        <input type="range" id="phase" min="0" max="360" value="0" step="1">
+      </label>
+    </div>
+  </figure>
+  <section class="interpret" aria-live="polite">
+    <div><p class="label">Second spring / first</p><p id="root"></p></div>
+    <p id="explain"></p>
+  </section>
+  <details>
+    <summary>Model and scale</summary>
+    <p>These are ideal predictions. Each cart has an assumed mass of 0.507 kg. The springs
+       alternate between 3.59 N/m within a pair and 8.75 N/m between pairs. Neither end
+       is attached to a wall. Small ticks on the rail mark equilibrium.</p>
+    <p>The first colored spring has 1 mm peak extension whenever it changes length.
+       Positive values mean stretching, negative values mean compression. A mode’s signed
+       amplitude ratio stays constant even when all four changes pass through zero together.</p>
+    <p>Play uses the calculated frequency. The drawing rescales displacements for each
+       mode to make the motion visible. Modes 0 and 5 use 1 mm peak cart displacement.
+       The calculation uses the closed-form eigenvalues and reconstructs each eigenvector
+       from the equations of motion, starting at the left end.</p>
+    <p>Based on Cesar Eduardo Garza’s 2019 spring conjecture. AI-assisted follow-up, 2026.</p>
+  </details>
+  <noscript>Enable JavaScript to run the simulation, or read the accompanying mechanics note.</noscript>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const a = 3.59, b = 8.75, mass = 0.507;
+const track = get("track"), play = get("play"), phase = get("phase");
+const tau = 2 * Math.PI;
+const springs = [], carts = [], gauges = [], buttons = [];
+let model, angle = 0, request = 0, previous = 0;
+let pitch, bodyWidth, bodyHeight, wheelRadius, centerY, firstX;
+
+// Solve K x = lambda x by the free-left-end recurrence. The joining spring
+// between carts 2 and 3 sets the scale, except in the two silent modes.
+function normalMode(i) {
+  const j = Math.min(i, 10 - i);
+  const delta = Math.sqrt(a*a + b*b + 2*a*b*Math.cos(tau*j/10));
+  const lambda = i === 0 ? 0 : i === 5 ? 2*a : a+b+(i < 5 ? -delta : delta);
+  const v = [1];
+  for (let k = 0; k < 9; k++) {
+    const right = k % 2 ? b : a;
+    const leftForce = k ? (k % 2 ? a : b)*(v[k] - v[k-1]) : 0;
+    v.push(v[k] + (leftForce - lambda*v[k])/right);
+  }
+  const silent = i === 0 || i === 5;
+  const divisor = silent ? 1 : v[2]-v[1];
+  const x = v.map(t => t/divisor);
+  const extensions = [1,3,5,7].map(k => silent ? 0 : x[k+1]-x[k]);
+  return {i, j, hz:Math.sqrt(lambda/mass)/tau, x, extensions,
+          scale:Math.max(...x.map(Math.abs))};
+}
+
+function svgNode(parent, name, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+  parent.appendChild(el);
+  return el;
+}
+
+function buildTrack() {
+  const {width, height} = track.getBoundingClientRect();
+  if (!width) return;
+  track.replaceChildren();
+  carts.length = springs.length = 0;
+  pitch = width/10.45;
+  firstX = (width-9*pitch)/2;
+  bodyWidth = Math.min(42, pitch*.53);
+  bodyHeight = Math.min(28, Math.max(16, pitch*.4));
+  wheelRadius = Math.min(pitch*.101, 6);
+  centerY = height*.44;
+  const rail = centerY + bodyHeight/2 + 2*wheelRadius;
+  svgNode(track, "path", {d:"M 5 "+rail+" H "+(width-5), stroke:"var(--quiet)", "stroke-width":1.5});
+  for (let i = 0; i < 9; i++) {
+    springs.push(svgNode(track, "path", {fill:"none", stroke: i%2 ? "var(--accent)" : "var(--neutral)",
+      "stroke-width": i%2 ? (pitch<45 ? 1.9 : 2.7) : 1.3, "stroke-linejoin":"round"}));
+  }
+  for (let i = 0; i < 10; i++) {
+    const at = firstX+i*pitch;
+    svgNode(track, "path", {d:"M "+at+" "+(rail+3)+" v 8", stroke:"var(--quiet)"});
+    const group = svgNode(track,"g",{});
+    const wheels = [];
+    for (const side of [-1,1]) {
+      const hub = svgNode(group, "g", {transform:"translate("+(side*bodyWidth*.29)+" "+(bodyHeight/2+wheelRadius)+")"});
+      svgNode(hub,"circle",{r:wheelRadius, fill:"var(--wheel)"});
+      wheels.push(svgNode(hub,"path",{d:"M 0 0 v "+(-wheelRadius*.75), stroke:"var(--light)", "stroke-width":1.2}));
+    }
+    svgNode(group,"rect",{x:-bodyWidth/2, y:-bodyHeight/2, width:bodyWidth, height:bodyHeight,
+      fill:"var(--ink)", rx:Math.min(4,bodyWidth*.15)});
+    svgNode(group,"text",{x:0, y:0, "text-anchor":"middle", "dominant-baseline":"central",
+      fill:"var(--light)", "font-weight":600, "font-size":Math.max(10,Math.min(15,pitch*.31))}).textContent = i+1;
+    carts.push({group, wheels, at});
+  }
+  paint();
+}
+
+function paint() {
+  const wave = Math.cos(tau*angle/360);
+  const factor = Math.min(.184, (1-bodyWidth/pitch)*.375)*pitch/model.scale;
+  const positions = carts.map(({group,wheels,at},i) => {
+    const dx = factor*model.x[i]*wave;
+    group.setAttribute("transform","translate("+(at+dx)+" "+centerY+")");
+    wheels.forEach(w => w.setAttribute("transform","rotate("+(dx/wheelRadius*360/tau)+")"));
+    return at+dx;
+  });
+  springs.forEach((path,i) => {
+    const x0 = positions[i]+bodyWidth/2, x1 = positions[i+1]-bodyWidth/2;
+    const d = x1-x0, turns = pitch < 42 ? 4 : 8;
+    let data = "M "+x0+" "+centerY+" h "+(.1*d);
+    for (let j = 0; j < turns; j++) {
+      data += " L "+(x0+d*(.1+.8*(j+.5)/turns))+" "+(centerY+(j%2?1:-1)*Math.min(6,pitch*.085));
+    }
+    path.setAttribute("d", data+" L "+(x1-.1*d)+" "+centerY+" H "+x1);
+  });
+  gauges.forEach(({group,readout,bar},i) => {
+    let e = model.extensions[i]*wave;
+    if (Math.abs(e)<.0005) e=0;
+    readout.textContent = (e < 0 ? "−" : e>0 ? "+" : "") + Math.abs(e).toFixed(3);
+    bar.style.left = (50+Math.min(e,0)*30)+"%";
+    bar.style.width = (Math.abs(e)*30)+"%";
+    group.classList.toggle("negative",e<0);
+  });
+  phase.value = Math.round(angle);
+  get("degrees").textContent = model.i === 0 ? "Static" : Math.round(angle)+"°";
+}
+
+function tick(now) {
+  if (previous) angle = (angle+(now-previous)*model.hz*.36)%360;
+  previous = now;
+  paint();
+  request = requestAnimationFrame(tick);
+}
+function pause() {
+  cancelAnimationFrame(request);
+  request = previous = 0;
+  play.textContent = "Play";
+}
+function choose(i) {
+  pause();
+  angle = 0;
+  model = normalMode(i);
+  buttons.forEach((btn,k) => btn.setAttribute("aria-pressed",String(i===k)));
+  get("hz").textContent = "Mode "+i+"  ·  "+model.hz.toFixed(5)+" Hz";
+  const labels = ["Undefined", "(1 + √5) / 2", "(√5 − 1) / 2", "(1 − √5) / 2", "−(1 + √5) / 2", "Undefined"];
+  const descriptions = [
+    "The entire chain shifts together. This zero-frequency mode leaves every spring unchanged.",
+    "All four colored springs change length together. The middle two stretch about 1.618 times as much as either outer spring.",
+    "The two halves move in opposite patterns. The second spring changes by about 0.618 times the first. The last two have the opposite signs.",
+    "When the outer springs stretch, the middle two compress. The signed ratio is approximately −0.618, the other root of the same quadratic.",
+    "The second spring changes by about −1.618 times the first. The last two have the opposite signs to their mirror images.",
+    "The carts oscillate, yet every colored spring keeps its length. Both amplitudes are zero, so their ratio is undefined."
+  ];
+  get("root").textContent = labels[model.j];
+  get("explain").textContent = descriptions[model.j];
+  phase.disabled = play.disabled = i === 0;
+  paint();
+}
+
+for (let i = 0; i < 10; i++) {
+  const button = document.createElement("button");
+  button.textContent = i;
+  button.type = "button";
+  button.setAttribute("aria-label","Mode "+i);
+  button.addEventListener("click",() => choose(i));
+  get("modes").appendChild(button);
+  buttons.push(button);
+}
+for (let i = 2; i < 10; i+=2) {
+  const group = document.createElement("div");
+  group.className="gap";
+  group.innerHTML = '<div class="pair">'+i+'–'+(i+1)+'</div><div class="reading"></div><div class="meter"><span></span></div>';
+  get("gaps").appendChild(group);
+  gauges.push({group, readout:group.querySelector(".reading"), bar:group.querySelector("span")});
+}
+play.addEventListener("click",() => {
+  if (request) return pause();
+  play.textContent = "Pause";
+  request = requestAnimationFrame(tick);
+});
+phase.addEventListener("input",() => {
+  pause();
+  angle = phase.valueAsNumber;
+  paint();
+});
+document.addEventListener("visibilitychange",() => { if (document.hidden) pause(); });
+choose(1);
+new ResizeObserver(buildTrack).observe(track);
+</script>
+</body>
+</html>

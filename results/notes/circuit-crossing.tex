@@ -1,0 +1,194 @@
+\documentclass[11pt,letterpaper]{article}
+\newcommand{\notetitle}{The crossing before the transition}
+\newcommand{\sectiontag}{02\quad CIRCUITS}
+\newcommand{\footertext}{C. E. Garza's 2019 circuit model\quad / \quad AI-assisted analysis, 2026}
+\newcommand{\pagecount}{4}
+\input{style}
+\begin{document}
+\startnote{Two frequencies can meet and share a single voltage pattern while both stay real}
+
+Cesar Eduardo Garza's \orig{researchSummary.pdf}{July 2019 note} followed four coupled
+RLC resonators with alternating gain and loss. Its plot marked a transition near
+$\gamma=0.73$. Zoom in just to the left of that mark. Two branches cross, continue
+along the real axis and separate. What do the voltages do at that crossing?
+
+\illustration{branches}{Detail of the \orig{pt_breaking.pdf}{2019 plot}, recomputed for
+couplings $k=1$, $h=2$. The frequency $\omega$ and gain magnitude $\gamma$ are
+dimensionless. Three branches are in view. The fourth is near $0.43$. The dashed
+line is the common real part of two complex frequencies.}
+
+\sub{Two different events}
+\lab{At $\gamma=1/\sqrt{2}\approx0.70711$} two positive frequencies meet at
+$\omega=1/\sqrt{2}$. There is only one independent voltage pattern at the meeting
+point. This is an exceptional point of order two. The curves have different slopes,
+and both frequencies are real on either side nearby.
+
+\lab{At $\gamma=\sqrt{3}-1\approx0.73205$} two branches of the same color
+merge at $\omega=3^{-1/4}$. Immediately above this value of $\gamma$, the pair
+has opposite nonzero imaginary parts. This is the first loss of an entirely
+real spectrum as the gain increases from zero.
+
+\boxnote{\lab{A way to tell them apart} Change the central capacitor while
+holding the other two fixed. The crossing at $1/\sqrt{2}$ stays at the same coordinates.
+At that point the voltages on the two plates are identical. Page 3 explains
+why this observation works even for a much longer chain.}
+
+\vfill
+{\small\color{muted}Both events belong to an ideal linear model. A real frequency alone
+does not imply stable motion at an exceptional point. A repeated mode can produce
+a response that grows with time.\par}
+
+\newpage
+\pagehead{DERIVATION}{Recovering the plot from the circuit}
+For $n$ pairs of sites the successive capacitor ratios are
+$k,h_1,k,\ldots,h_{n-1},k$, all positive. Let $C$ be the identity plus the weighted
+path Laplacian. Each edge of weight $u$ adds $u$ to its two diagonal entries and
+$-u$ to their two mutual entries. The ends are free. Use
+\[
+ w=1/\omega,\qquad y=w^2,\qquad g=\gamma^2,\qquad S=\diag(-1,1,\ldots,-1,1).
+\]
+Divide the matrix in \orig{circuitMatrix.py\#L9-L16}{\texttt{circuitMatrix.py}}
+by its frequency (called \texttt{w} in that file). A mode is a nonzero solution of
+\[
+ T(w)V=0,\qquad T(w)=yI-C+\ii\gamma w S.
+\]
+\sub{Four sites}
+An isolated pair has determinant $F=(y-1-k)^2+gy-k^2$.
+Joining two pairs subtracts $h\,uu^T$ from their block diagonal matrix, where
+$u=e_2-e_3$. Expanding that rank-one change gives
+\[
+ \det T=F^2-2h(y-1-k)F.
+\]
+At $k=1$ and $h=2$ this is
+\[
+ \big[y^2+(g-4)y+3\big]\big[y^2+(g-8)y+11\big].
+\]
+At $g=1/2$ both brackets vanish at $y=2$. Their discriminants first vanish
+at $g=4-2\sqrt{3}$ and $g=8-2\sqrt{11}$ respectively. Both exceed $1/2$.
+Before those zeros each quadratic has positive roots, since its root sum and
+product are positive. The smaller threshold gives the onset on page 1.
+
+\boxnote{\lab{Correction to the printed frequencies}
+For a factor $y^2+(g-2D)y+P$, multiplying by $\omega^4$ gives
+\[
+  P\omega^4+(g-2D)\omega^2+1=0,\qquad
+  \omega^2=\frac{2D-g\ \pm\sqrt{(2D-g)^2-4P}}{2P}.
+\]
+Use $(D,P)=(2,3)$ or $(4,11)$. This recovers both functions in
+\orig{plotter.py\#L11-L30}{\texttt{plotter.py}}. The
+\orig{researchSummary.tex\#L286-L303}{printed formulas} give an extra factor
+of two in the isolated-pair denominator for $\omega$ and omit coupling terms
+in the other branch. The archived code and note are unchanged.}
+
+\sub{The coefficient the 2019 note left open}
+For equal joins $h_i=h$, form $U$ with columns $e_{2i}-e_{2i+1}$. If $T_0$ is
+the disconnected matrix, direct inversion gives $F U^T T_0^{-1} U =
+2(y-1-k)I+kJ$, where $J$ is path adjacency on $n-1$ joins. Its sine modes
+give $\lambda'_j=2\cos(j\pi/n)$, $1\le j<n$. The determinant lemma yields
+\[
+ \det T= F\prod_{j=1}^{n-1}\big[F-2h(y-1-k)-kh\lambda'_j\big].
+\]
+Polynomial continuity covers $F=0$. The same cosines appear in the spring
+extensions in \emph{The golden ratio on a lab track}.
+
+\newpage
+\pagehead{EIGENVECTORS}{Why the crossing stays put}
+At the four-site crossing take $V=(1,\ii,\ii,-1)^T$. The arrows give the complex
+voltage amplitudes. A rightward arrow sets the reference phase. An upward arrow
+leads it by a quarter turn.
+
+\illustration{phasors}{The central capacitor sees $V_2-V_3=0$. Its contribution
+$-h(e_2-e_3)(V_2-V_3)$ vanishes for every $h$. The current through it vanishes too.}
+
+\sub{Changing the central capacitor}
+With $k=1$ and $g=1/2$, page 2 gives the exact factorization
+\[
+ \det T=(y-2)^2(y-\tfrac32)(y-\tfrac32-2h).
+\]
+The root at 2 is double for every positive $h$ except $h=1/4$, when it becomes
+triple. There is still only one voltage pattern up to scale. The first row fixes
+$V_2$ from $V_1$ and each later row fixes the next voltage, since all couplings
+are nonzero. The location stays fixed even when the order changes.
+
+\sub{Unequal joins in an arbitrary chain}
+For $1\le j<n$ set $q=j\pi/n$, $r=e^{\ii q}$ and choose
+\[
+ Y=1+k-k\cos q,\qquad \omega=Y^{-1/2},\qquad
+ \gamma=k\sin q/\sqrt{Y}.
+\]
+In pair $\ell+1$, take $r^\ell(1,r)^T$ for $\ell=0,\ldots,n-1$.
+The isolated pair equations hold because $Y-1-k=-k\cos q$ and
+$\gamma\sqrt{Y}=k\sin q$. Each join again has identical voltages at its ends.
+Thus $T(w)V=0$ for arbitrary positive $h_i$, even without mirror symmetry.
+
+\boxnote{\lab{Why the root is at least double}
+The matrix $T$ is complex symmetric with a one-dimensional kernel. Its adjugate
+is a nonzero multiple of $VV^T$, using transpose without conjugation.
+The determinant derivative at fixed $\gamma$ is therefore proportional to
+\[
+ V^T T'(w)V =
+ (1,r)\big[2w I_2+\ii\gamma\,\diag(-1,1)\big](1,r)^T
+ \sum_{\ell=0}^{n-1}r^{2\ell}=0 .
+\]
+The sum vanishes because $r^{2n}=1$ and $r^2\ne1$. The leading coefficient of
+the quadratic matrix in $w$ is $I$. Its companion matrix has the same nullity
+at this root, so the repeated eigenvalue has one Jordan block.}
+
+\vfill
+{\small\color{muted}Only the crossing is fixed by this argument. It does not constrain
+the reality of every other frequency or identify the first transition in a general chain.\par}
+
+\newpage
+\pagehead{MECHANICAL TESTS}{What the carts can tell us}
+A spring contributes the same two-site Laplacian as a coupling capacitor. This
+lets a passive track test the spatial part of the model. It also makes the
+choice of end springs important. Use the assumed values $a=3.59$ N/m, $b=8.75$
+N/m and $m=0.507$ kg from the mechanics note.
+
+\sub{One wall changes where the motion lives}
+Connect just the first of ten carts to a wall with a $b$ spring. The mode with
+$m(2\pi f)^2$ closest to $a+b$ is at $0.7852194$ Hz. Move the spring to the
+opposite end. The whole spectrum stays the same because this reverses the track.
+
+\illustration{boundary}{Each bar is the squared displacement amplitude of one cart divided by
+the sum over all carts for that mode. The attached end carries about $83.17\%$ of
+the total, the opposite end only $0.0112\%$. A frequency list alone misses the reversal.}
+
+\sub{Two matched ends predict an active threshold}
+Now attach a $b$ spring at each end of $2n$ carts. Divide the stiffness matrix
+by a reference $K_0$ and set $k=a/K_0$, $h=b/K_0$. In the corresponding circuit
+$C=I+K/K_0$, all diagonals equal $D=1+k+h$. Grouping odd and even sites, each
+singular value $\sigma$ of the off-diagonal block gives a factor
+$(y-D)^2+gy-\sigma^2$. Its first discriminant zero occurs at
+$\gamma=\sqrt{D+\sigma}-\sqrt{D-\sigma}$. This increases with $\sigma$.
+
+\boxnote{\lab{From measured frequencies} With the passive resonances in increasing
+order, numbered from one, put $\lambda_i=m(2\pi f_i)^2/K_0$. The two central
+eigenvalues of $C$ are $D\pm\sigma_{\min}$. The predicted first threshold is
+\[
+ \gamma_{\rm on}=\sqrt{1+\lambda_{n+1}}-\sqrt{1+\lambda_n}.
+\]
+The matched circuit has an extra shunt capacitance $h$ at each end.}
+
+\begin{center}
+\begin{tabular*}{.985\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textsf{Carts}&\textsf{Lower (Hz)}&\textsf{Upper (Hz)}&\textsf{$1/\Delta f$ (s)}&
+\textsf{$\gamma_{\rm on}$ at $K_0=1$ N/m}\\
+\midrule
+8 & 0.7785832 & 0.7917380 & 76 & 0.056604\\
+20 & 0.7851568 & 0.7852194 & 15\,978 & 0.000269\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The reciprocal spacing estimates a Fourier resolution timescale. Eight carts
+give a much easier first test. Damping and measurement noise can obscure a
+small separation. Testing the active transition itself requires gain and loss.
+
+\vfill
+{\small\color{muted}For background on active circuits see J. Schindler, Z. Lin, J. M. Lee,
+H. Ramezani, F. M. Ellis and T. Kottos,
+\href{https://doi.org/10.1088/1751-8113/45/44/444029}{$\mathcal{PT}$-symmetric electronics}
+(2012). The predictions here follow from the finite matrices above.\par}
+\end{document}

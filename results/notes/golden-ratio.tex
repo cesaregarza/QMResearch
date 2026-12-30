@@ -1,0 +1,195 @@
+\documentclass[11pt,letterpaper]{article}
+\newcommand{\notetitle}{The golden ratio on a lab track}
+\newcommand{\sectiontag}{01\quad MECHANICS}
+\newcommand{\footertext}{C. E. Garza's 2019 conjecture\quad / \quad AI-assisted analysis, 2026}
+\newcommand{\pagecount}{4}
+\input{style}
+\begin{document}
+\startnote{How two roots in a table of eigenvalues become visible in ten moving carts}
+
+In 2019, Cesar Eduardo Garza was looking for a way to study a lattice with equipment
+from an undergraduate physics lab. The proposed experiment used carts and springs.
+Then a calculation for ten masses produced a surprise. Among its coefficients were
+both roots of $r^2-r-1=0$. Where could a pentagon's geometry hide in a straight line?
+
+\sub{Watch the gaps between pairs}
+Put ten equal carts on a track with both ends free. Connect them with springs of
+alternating stiffness $a,b,a,b,\ldots,a$. The five $a$ springs form pairs. The four
+colored $b$ springs join neighboring pairs. Measure how much each colored spring
+changes length relative to the first one.
+
+\illustration{modes}{Two ideal modes, each shown when the first colored spring is extended.
+Ticks mark equilibrium positions. The labels give signed extension ratios, rounded to three decimals.
+Frequencies use the assumed units on page 4.}
+
+\boxnote{\lab{A prediction you can film} If the first colored spring stretches by
+$1.00$ mm, the next stretches by about $1.62$ mm in mode 1. In mode 3 it
+\emph{shortens} by about $0.62$ mm. These ratios are exact in the ideal model
+before rounding, for any positive $a$ and $b$.}
+
+\sub{Why the two signs matter}
+Both patterns have the form $(1,r,r,1)$. The sign carries the timing information.
+A negative ratio means the two springs reach opposite extremes at the same instant.
+Keeping only the size of each oscillation would hide half the result.
+
+\vfill
+{\small\color{muted}The original
+\orig{ResearchSummary2.tex\#L156-L201}{August 2019 calculation}
+lists the coefficients and the cosine conjecture. Pages 2 and 3 derive the formula.
+Page 4 gives a proposed measurement. All values here are model predictions.\par}
+
+\newpage
+\pagehead{GEOMETRY}{Why a semicircle appears}
+Let $N=2n$ be the number of carts. In a normal mode every displacement has a
+common time dependence. Write $x_i$ for its signed amplitude and put
+$\lambda=m\Omega^2$, with cart mass $m$ and angular frequency $\Omega$.
+The extension of spring $i$ is $s_i=x_{i+1}-x_i$. Call the joining extensions
+$E_i=s_{2i}$, $1\le i<n$.
+
+\sub{Eliminate every other spring}
+Subtract the equations of motion for neighboring carts. With alternating
+stiffnesses $k_i=a,b,a,\ldots$, the result is
+\[
+ (2k_i-\lambda)s_i=k_{i-1}s_{i-1}+k_{i+1}s_{i+1}.
+\]
+Absent end forces are zero. Multiply the joining-spring equation by $2a-\lambda$
+and substitute the two adjacent equations. The result has one coefficient $r$,
+\[
+ E_{i-1}+E_{i+1}=r E_i,\qquad
+ r=\frac{(\lambda-a-b)^2-a^2-b^2}{ab},\qquad E_0=E_n=0 .
+\]
+For any nonzero pattern take $E_i=\sin(iq)$. The sine addition rule gives
+$r=2\cos q$. The right end requires $q=j\pi/n$, $1\le j<n$. These $n-1$
+independent patterns span the joining springs. The two modes with $E=0$
+are treated on page 3.
+
+\illustration{projection}{Five equal arcs on a semicircle of radius two. The horizontal
+coordinates give the four coefficients for ten carts. Modes 1 and 3 use the highlighted
+angles. A point lies exactly above the center only when the pair count is even.}
+
+\sub{An eigenvalue you can measure as a ratio}
+For ten carts, the first join gives $E_2=rE_1$. In a symmetric four-join pattern $(1,r,r,1)$,
+the next equation reads $1+r=r^2$. So the middle-to-outer ratio must be
+\[
+ \phi=\frac{1+\sqrt5}{2}\qquad\text{or}\qquad
+ 1-\phi=\frac{1-\sqrt5}{2}.
+\]
+The other two patterns have opposite outer signs. They give $r^2=1-r$,
+completing the four numbers in the original table.
+
+\newpage
+\pagehead{SPECTRUM}{The exact formula for any chain length}
+Let $D$ be the $(N-1)\times N$ matrix whose row $i$ takes $x_{i+1}-x_i$,
+and let $W=\diag(a,b,a,b,\ldots)$. The stiffness matrix is $K=D^TWD$.
+Translation gives its only zero eigenvalue, because constant displacements are
+the only ones that stretch no springs.
+
+\sub{A proof that accounts for every mode}
+The nonzero eigenvalues of $K$ coincide with those of
+$W^{1/2}DD^TW^{1/2}$, since both are the squared nonzero singular values
+of $W^{1/2}D$. Grouping the $a$ springs before the $b$ springs gives
+\[
+ \begin{pmatrix}
+   2aI & -\sqrt{ab}\,L\\
+   -\sqrt{ab}\,L^T&2bI
+ \end{pmatrix},
+ \qquad
+ L_{ij}=\begin{cases}1 & i=j \text{ or } i=j+1,\\0 &\text{otherwise}.\end{cases}
+\]
+Here $L$ has one row per $a$ spring and one column per $b$ spring.
+Each singular value $\sigma$ of $L$ yields a two-dimensional block with
+$(2a-\lambda)(2b-\lambda)=ab\sigma^2$.
+
+\lab{Even $N=2n$.} The $n\times(n-1)$ matrix $L$ has one extra row.
+The alternating vector $(1,-1,1,\ldots)^T$ is in $\ker L^T$, giving
+$\lambda=2a$ with no extension of the $b$ springs. In $L^TL$ the diagonal
+is 2 and each neighboring entry is 1. The sine patterns on page 2 therefore
+give $\sigma^2=2+2\cos(j\pi/n)$, $j=1,\ldots,n-1$.
+
+\lab{Odd $N=2n+1$.} The matrix $L$ is square. The last diagonal of $L^TL$
+is now 1, so the end condition becomes $E_{n+1}=-E_n$.
+For $0<q<\pi$, $\sin((n+1)q)+\sin(nq)=0$ gives $q=2j\pi/(2n+1)$,
+$j=1,\ldots,n$. Again $\sigma^2=2+2\cos q$.
+
+\boxnote{\lab{Free-end spectrum} With $q_j=2j\pi/N$ and
+$1\le j\le\lfloor(N-1)/2\rfloor$, the paired eigenvalues are
+\[
+ \lambda_{j,\pm}=a+b\ \pm\sqrt{a^2+b^2+2ab\cos q_j}.
+\]
+Add $0$ for every length and $2a$ for even $N$. This gives $N$ eigenvalues.}
+
+\sub{What changes when the springs trade places?}
+The paired formula is symmetric in $a,b$. For odd $N$, reversing the track
+already exchanges the two. For even $N$, only $2a$ changes to $2b$.
+The 2019 expression used $-2ab\cos\theta$ instead. Setting $\theta=\pi-q_j$
+recovers the listed angles, including the odd multiples for odd $N$.
+
+\sub{A geometric check on the original table}
+Draw two vectors of lengths $a$ and $b$ with angle $\theta$ between them.
+The law of cosines makes the distance between their tips exactly
+$|\lambda-a-b|$. The two branches sit equally far from $a+b$. For each
+choice of $N$, the allowed directions now follow from the end conditions.
+
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textsf{Carts $N$}&\textsf{Allowed $\theta$}&\textsf{Coefficients $-2\cos\theta$}\\
+\midrule
+5 & $\pi/5,\ 3\pi/5$ & $-\phi,\ 1/\phi$\\
+6 & $\pi/3,\ 2\pi/3$ & $-1,\ 1$\\
+8 & $\pi/4,\ \pi/2,\ 3\pi/4$ & $-\sqrt{2},\ 0,\ \sqrt{2}$\\
+10 & $\pi/5,\ 2\pi/5,\ 3\pi/5,\ 4\pi/5$ & $-\phi,\ -1/\phi,\ 1/\phi,\ \phi$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\newpage
+\pagehead{MEASUREMENT}{A camera test for the conjecture}
+Use the values $a=3.59$, $b=8.75$ and $m=0.507$ from
+\orig{plotter3.py\#L5-L9}{the original plotting script}.
+Interpreting stiffness in N/m and mass in kg gives the frequencies below.
+The geometry of the two extension patterns on page 1 does not depend on these units.
+
+\illustration{frequencies}{Predicted resonances with both ends free. Mode 0 is rigid translation.
+Modes 1 and 3 are isolated well enough in this model to target separately.}
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+\textsf{Modes} & \textsf{Lower (Hz)} & \textsf{Upper (Hz)} & \textsf{Relative joining extensions}\\
+\midrule
+1 and 9 & 0.15744 & 1.09921 & $(1,\phantom{-}\phi,\phantom{-}\phi,1)$\\
+2 and 8 & 0.30860 & 1.06668 & $(1,1/\phi,-1/\phi,-1)$\\
+3 and 7 & 0.44543 & 1.01717 & $(1,-1/\phi,-1/\phi,1)$\\
+4 and 6 & 0.55319 & 0.96282 & $(1,-\phi,\phi,-1)$\\
+\midrule
+5 & \multicolumn{2}{c}{0.59893} & All four are zero\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\sub{A proposed measurement}
+\lab{1. Set the boundary conditions.} Use ten equal masses, no wall springs,
+a level low-friction track and small displacements about equilibrium. Mark each
+cart. Record the resting gaps with a fixed camera aligned perpendicular to the track.
+
+\lab{2. Separate the modes.} Start with the relative displacements in
+\texttt{cart-modes.csv} for mode 1 or 3 and release from rest. Alternatively, excite
+several modes with a tap and resolve their frequencies in the video. Check that
+each fitted frequency is distinct from its neighbors.
+
+\lab{3. Retain the phase.} Subtract the rest gap from the measured separations
+of carts 2--3, 4--5, 6--7 and 8--9. At one fitted frequency, estimate complex
+amplitudes $z_i$ for those four traces. Compare $z_2/z_1$ and $z_3/z_1$ with the
+signed ratios, and check that $z_4/z_1$ is near one. Avoid dividing by a weak
+reference signal. Repeat the measurement to estimate scatter.
+
+\boxnote{\lab{A useful control} At mode 5 the carts move but all four joining
+springs keep their lengths. A strong signal in those gaps is a reason to check
+the end constraints, variation between masses, or contamination by other modes.}
+
+\vfill
+{\small\color{muted}This tests passive normal modes. Active circuits with gain and loss
+require a separate model. The companion note \emph{The crossing before the transition}
+explains what a cart experiment can predict about that model.\par}
+\end{document}
