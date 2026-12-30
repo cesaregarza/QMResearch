@@ -52,9 +52,13 @@ Install pdfLaTeX with the standard LaTeX packages, Palatino, Helvetica and Couri
 python3 results/build.py
 ```
 
-[build.py](build.py) draws the [vector figures](notes/figures.py), runs two LaTeX passes in a temporary directory, checks pagination and typesetting, and refreshes the PDFs and [README figure](cart-modes.png). The LaTeX sources are [golden-ratio.tex](notes/golden-ratio.tex) and [circuit-crossing.tex](notes/circuit-crossing.tex). They share [style.tex](notes/style.tex).
+[build.py](build.py) draws the [vector figures](notes/figures.py), runs two LaTeX passes in a temporary directory, checks pagination and typesetting, and refreshes the PDFs and [README figure](cart-modes.png). The LaTeX sources are [golden-ratio.tex](notes/golden-ratio.tex), [circuit-crossing.tex](notes/circuit-crossing.tex) and [all-real.tex](notes/all-real.tex). They share [style.tex](notes/style.tex).
 
 The build fixes the timestamp for repeatability. Font, TeX and renderer versions can change the binary files. Compare the computed results when working across platforms.
+
+## Optional higher-order checks
+
+See the [review folder](review/README.md) for the proposal, exact-arithmetic scripts and 42-site input data. The two explanatory notes do not depend on the general proof.
 
 ## Provenance
 

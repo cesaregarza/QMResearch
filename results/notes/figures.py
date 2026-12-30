@@ -1,6 +1,7 @@
 """Vector illustrations for the notes. All geometry is in PDF points."""
 import cmath
-from math import cos, degrees, pi, sin, sqrt
+import csv
+from math import cos, degrees, log10, pi, sin, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -247,6 +248,60 @@ def boundary():
     p.save()
 
 
+def join():
+    p = sheet("join", 108, "Two independently tuned copies joined by a weak link")
+    rect(p, 0, 0, 490, 108)
+    for x0, col, label, caption in (
+        (22, TEAL, "COPY A", "Original order of pairs"),
+        (281, BLUE, "COPY B", "Reversed order of pairs")
+    ):
+        text(p, x0+93, 82, label, 9, col, True, "mid")
+        for j in range(4):
+            x = x0+j*54
+            line(p, [(x, 52), (x+24, 52)], col, 2.5)
+            if j != 3:
+                line(p, [(x+24, 52), (x+37, 52)], SLATE, 1.1)
+                line(p, [(x+41, 52), (x+54, 52)], SLATE, 1.1)
+                for dx in (37, 41):
+                    line(p, [(x+dx, 46), (x+dx, 58)], SLATE, 1.6)
+            for dx in (0, 24):
+                dot(p, x+dx, 52, col, 4.7)
+        text(p, x0+93, 18, caption, 9.1, SLATE, False, "mid")
+    for start, end in ((213, 241), (276, 249)):
+        line(p, [(start, 52), (end, 52)], ORANGE, 1.8)
+        line(p, [(end, 41), (end, 63)], ORANGE, 2.1)
+    text(p, 245, 74, "Weak link", 10, ORANGE, True, "mid")
+    p.save()
+
+
+def spans():
+    p = sheet("spans", 145, "Joining capacitances for three designs, on a log scale")
+    group = {}
+    path = Path(__file__).resolve().parents[1] / "review" / "links.csv"
+    with path.open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source):
+            group.setdefault(row["case"], []).append(float(row["h_center_approx"]))
+    x = lambda value: 118 + 57*log10(value)
+    for i in range(7):
+        tick = x(10**i)
+        line(p, [(tick, 25), (tick, 130)], GRID, .65)
+        text(p, tick, 10, f"{10**i:,}", 8.6, SLATE, False, "mid")
+    for i, (key, title, col) in enumerate((
+        ("draft-page-17", "Draft, order 12", SLATE),
+        ("revised-12", "Revised, order 12", TEAL),
+        ("extension-13", "Order 13", ORANGE)
+    )):
+        values = group[key]
+        if len(values) != 20:
+            raise ValueError(f"Wrong number of links in {key}")
+        y = 112-34*i
+        text(p, 2, y-3.5, title, 9.9, col, True)
+        line(p, [(x(min(values)), y), (x(max(values)), y)], col, 1.)
+        for j, val in enumerate(values):
+            dot(p, x(val), y+((j*7)%11-5)*1.34, col, 2.35)
+    p.save()
+
+
 def draw_all():
-    for draw in (modes, projection, frequencies, branches, phasors, boundary):
+    for draw in (modes, projection, frequencies, branches, phasors, boundary, join, spans):
         draw()

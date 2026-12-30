@@ -38,6 +38,10 @@ python3 results/check.py
 
 The checks compare 315 spring spectra with the formula and test the circuit identities and voltage patterns. The [reproduction guide](results/README.md) explains the assumptions, data columns and PDF build.
 
+## Separate research draft
+
+[Keeping every frequency real](results/review/all-real.pdf) proposes a construction for exceptional points of arbitrary order. The general proof needs independent review. [Exact checks and data](results/review/) cover specific examples, including two 42-site chains with orders 12 and 13.
+
 ## Original research archive
 
 - **July 12, 2019** · [Research Summary](researchSummary.pdf) · [Circuit matrix](circuitMatrix.py) · [Frequency plot](plotter.py)

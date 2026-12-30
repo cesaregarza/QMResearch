@@ -1,0 +1,383 @@
+\documentclass[11pt,letterpaper]{article}
+\newcommand{\notetitle}{Keeping every frequency real}
+\newcommand{\sectiontag}{03\quad RESEARCH DRAFT}
+\newcommand{\footertext}{AI-generated proof proposal\quad / \quad Independent review needed}
+\newcommand{\pagecount}{7}
+\input{style}
+\hypersetup{pdfauthor={OpenAI, proof proposal for review}}
+\newcommand{\coef}[1]{[t^{#1}]}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\degp}{\operatorname{deg}}
+\begin{document}
+\startnote{Exceptional points of arbitrary order in a free chain of identical pairs}
+
+Can arbitrarily many modes merge while all the other frequencies remain real?
+This draft proposes a construction that starts with a twelve-site chain and
+joins two copies at a time. Page 6 identifies the source of the question and the
+starting example.
+
+\boxnote{\lab{Proposed theorem} For every integer $r\ge2$, a finite free chain with
+$k=44/9$, alternating gain and loss of magnitude $\gamma=22/15$, and positive static
+joining capacitors has an exceptional point of order exactly $r$ at
+$\omega=\sqrt{3/25}$. All roots in $y=1/\omega^2$ are positive.
+Every root except $y=25/3$ is simple. The two frequency signs have the same multiplicities.}
+
+\sub{How the construction works}
+\includegraphics[width=\linewidth]{join.pdf}
+{\small\color{muted}Schematic. A short colored segment represents a pair. Each copy may contain many pairs.
+The interior capacitor values in the two copies can be adjusted independently.\par}
+
+At the crossing, the voltage on both sides of each joining capacitor is identical.
+Changing the capacitances preserves this voltage pattern while changing the nearby
+frequencies. A weak link joins two copies of the same chain. Near the shared frequency,
+the problem reduces to multiplying two real polynomials. Their coefficients control
+how many modes merge. Away from that frequency, a count of signs of eigenvalues
+keeps track of every other mode.
+
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textsf{Order before splitting} &4&6&8&12&20&36\\
+\textsf{Sites in this construction}&12&24&48&96&192&384\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The order grows without bound. Splitting off selected real roots fills the gaps.
+These site counts are sufficient. No minimality claim is intended.
+
+\sub{What the statement covers}
+The entire spectrum is real \emph{at the tuned gain}. A defective mode can still produce
+polynomial growth in time. The proof allows a very small joining capacitor and makes
+no promise of equal links, mirror symmetry, fabrication tolerance or a real spectrum
+throughout a gain sweep.
+
+\vfill
+{\small\color{muted}\textbf{Reading guide.} Pages 2--6 give the analytic argument. Page 7 and
+\texttt{verify.py} check three separate 42-site examples at a different $k$. The proof
+does not rely on their numerical construction.\par}
+\newpage
+\pagehead{MODEL AND SEED}{The link equation and a starting chain}
+There are $n$ pairs and $2n$ sites. Let $C$ be the identity plus the weighted path
+Laplacian with weights $k,h_1,k,\ldots,h_{n-1},k$. Write $w=1/\omega$, $y=w^2$,
+$g=\gamma^2$ and $S=\diag(-1,1,\ldots,-1,1)$. The voltage equation is
+\[
+ T(w)V=0,\qquad T=yI-C+\ii\gamma w S,\qquad
+ F=(y-1-k)^2+gy-k^2.
+\]
+Fix $q=2\pi/3$ and set
+\[
+ Y=1+\tfrac32 k,\quad g=\tfrac{3k^2}{4Y},\quad
+ v=Y-\tfrac{1+2k}{Y},\quad \rho=k/v,\quad
+ t=(y-Y)/k,\quad h_i=v/(2+\alpha_i),\quad\alpha_i>-2 .
+\]
+Then $F=k^2t(t+1/\rho)$. Let $D_n$ be the determinant of the $(n-1)$-by-$(n-1)$
+real symmetric tridiagonal matrix with adjacent entries $-1$ and diagonals
+$f_i=-1+\alpha_i t+\rho(2+\alpha_i)t^2$. Write $D_n=R_{n-1}$, where
+\[
+ R_{-1}=0,\quad R_0=1,\quad R_i=f_iR_{i-1}-R_{i-2},\qquad
+ \det T=F\, k^{n-1}\Big(\prod_{i=1}^{n-1}h_i\Big)D_n .
+\]
+Indeed, removing the joining capacitors gives $n$ blocks of determinant $F$.
+For $U_i=e_{2i}-e_{2i+1}$ and the disconnected matrix $T_0$, direct inversion gives
+$U^T T_0^{-1}U=(2(y-1-k)I+kJ)/F$, where $J$ is path adjacency. Apply the
+determinant lemma to $T_0-U\diag(h_i)U^T$ and extend through $F=0$ by continuity.
+
+\sub{The property to preserve}
+Use $3\mid n$. At $t=0$ the continuants repeat $1,-1,0$, starting with $R_0$.
+Thus $D_n(0)=0$ for every choice of links. Put $J_n(t)=D_n(t)/t$. Call a chain
+\emph{regular of order $p$} here if the following three conditions hold.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\item $J_n(t)=c\,t^{p-2}+O(t^{p-1})$ with $c\ne0$.
+\item All other roots of $D_n$ are simple, real, satisfy $y>0$ and avoid $-1/\rho$ in $t$.
+\item The map from the $\alpha_i$ to $(\coef{j}J_n)_{j=0}^{p-2}$ has rank $p-1$.
+\end{enumerate}
+The extra factor $F$ gives order $p$. The first superdiagonal of $T$ has no zeros.
+Forward substitution from the first site gives nullity one at a root. The monic quadratic companion in $w$ has the
+same nullity. At $y>0$ the variable changes preserve multiplicity, giving one Jordan
+block of size $p$ at each sign.
+
+\sub{A twelve-site example of order four}
+Take $k=44/9$, $n=6$, $\rho=25/36$ and $(2+\alpha_i)=(1,21,6,1,1)/3$.
+The recurrence gives $J_6=(2125/81)t^2+O(t^3)$. The signs of $D_6/t^3$
+alternate starting negative at
+\[
+ -36/25,\quad -13/10,\quad -1,\quad 0,\quad 1,\quad 15/2,\quad 8,\quad 9.
+\]
+This gives all seven roots with $t>-Y/k=-75/44$. Direct differentiation gives
+\[
+ \frac{\partial(\coef{0}J_6,\coef{1}J_6,\coef{2}J_6)}
+ {\partial(\alpha_1,\alpha_2,\alpha_3)}
+ =\begin{pmatrix}-1&-1&0\\95/36&-25/36&0\\-25/27&50/9&-100/9\end{pmatrix},
+ \qquad \det=-1000/27.
+\]
+
+\newpage
+\pagehead{JOINING TWO CHAINS}{How a weak link becomes a product}
+Start with a regular order-$p$ chain on $n$ pairs. Take two independently adjustable
+copies, $A$ and $B$, reversing the second so that corresponding ends face each other.
+Let $L_A,L_B$ be the reduced determinants with the row and column nearest the
+join removed. They equal $-1$ at zero. The two analytic functions
+\[
+ a(t)=-\frac{D_A(t)}{tL_A(t)},\qquad
+ b(t)=-\frac{D_B(t)}{tL_B(t)}
+\]
+have the same leading term $ct^{p-2}$ before adjustment. At the starting point,
+division by $-L$ transforms coefficient differentials through degree $p-2$ by a
+unit triangular matrix. Terms from differentiating $L$ vanish at those degrees
+because $J_n$ starts at degree $p-2$ and $L(0)$ is fixed. Hence these coefficients
+can be prescribed independently near their initial values.
+
+\sub{The central row}
+Insert a joining capacitor with $\alpha_*=\eps^{-p}$, where $\eps>0$ is small.
+Its value is $v/(2+\eps^{-p})>0$. Expanding about this row gives the exact identity
+\begin{align*}
+ D_{2n}&=f_*D_AD_B-L_AD_B-D_AL_B\\
+       &=tL_AL_B\big(a+b+t f_*ab\big),\\
+ f_*&=-1+2\rho t^2+\eps^{-p}t(1+\rho t).
+\end{align*}
+Set $m=p-2$. Choose polynomials $A(x),B(x)$ of degree $m$ with leading
+coefficients near $c$. Prescribe $\coef{j}a=\eps^{m-j}[x^j]A$ and likewise for $b$,
+$0\le j\le m$. The rank condition gives local analytic choices of links by fixing
+unused parameters and applying the inverse function theorem. In particular,
+\[
+ A_\eps(x)=\eps^{-m}a(\eps x)=A(x)+O(\eps),\qquad
+ B_\eps(x)=\eps^{-m}b(\eps x)=B(x)+O(\eps).
+\]
+These expansions extend analytically in the controls and $\eps$ on any fixed
+bounded $x$-interval for sufficiently small $\eps$. On inserting $t=\eps x$,
+\begin{align*}
+ C_\eps(x)
+ &=\left.\eps^{-m}(a+b+t f_*ab)\right|_{t=\eps x}\\
+ &=A_\eps+B_\eps+
+ \big[x^2(1+\rho\eps x)+\eps^{p-1}x(-1+2\rho\eps^2 x^2)\big]A_\eps B_\eps .
+\end{align*}
+At $\eps=0$ this reduces to the product identity
+\[
+ \boxed{\quad 1+x^2 C_0(x)=P(x)Q(x),\qquad P=1+x^2 A,\quad Q=1+x^2 B.\quad}
+\]
+
+\boxnote{\lab{What we need from the two polynomials} For a new order $p'$, require
+$C_0$ to vanish to order $p'-2$ at zero, with its other $2p-p'$ roots real, simple
+and nonzero. The map from the coefficients of $A,B$ to those of $C_0$ through
+degree $p'-2$, inclusive, must have full row rank. Page 5 supplies these choices.}
+
+\newpage
+\pagehead{ROOT COUNT}{Why every other root stays real}
+\sub{From the limiting polynomial to a finite link}
+Assume the two conditions in the box on page 3. The implicit function theorem
+allows us to hold the coefficients of $C_\eps$ through degree $p'-2$ exactly at
+their values for $\eps=0$, for every sufficiently small $\eps>0$. The required
+rank persists. As $D_{2n}/t=L_A L_B\eps^m C_\eps(t/\eps)$, its first nonzero
+coefficient is
+\[
+ \coef{p'-2}J_{2n}=\eps^{p-p'}[x^{p'-2}]C_0.
+\]
+Rank transfers back by invertible diagonal scalings and multiplication by the
+analytic unit $L_A L_B$. Its constant term is always one, so variations of this
+unit do not enter the differential through the stated degree at the tuned point.
+The new order is exact. Each of the $2p-p'$ simple nonzero roots of $C_0$ persists
+as a real root in the scaled coordinate. Including $t=0$ gives $2p-1$ local roots
+of $D_{2n}$ with multiplicity.
+
+\sub{Away from the crossing}
+At $\eps=0$, the two limiting copies can be taken arbitrarily close to the
+starting chain by choosing their leading coefficients close to $c$. Denote their
+limiting determinants by $D_A^0,D_B^0$. Coefficientwise,
+\[
+ \eps^p D_{2n}(t)\ \longrightarrow\ t(1+\rho t)D_A^0(t)D_B^0(t).
+\]
+The root at $t=-1/\rho$ in this limit is simple, so one nearby real root persists.
+It cannot coincide with the second dimer root for any finite choice of links.
+Indeed, $f_i(-1/\rho)=47/25$ for $k=44/9$. The determinant there is the
+characteristic polynomial of path adjacency at a rational noninteger. It is
+nonzero by the rational root theorem.
+
+\lab{The doubled roots need a separate argument.}
+Choose disjoint small intervals about each nonzero root of the original
+$D_n$, avoiding $0$ and $-1/\rho$ and staying in $y>0$. At each interval's ends
+the number of negative eigenvalues of the original reduced matrix differs by
+one, since a simple determinant root changes one sign. This signed difference
+is the same for both nearby copies, by continuity at the endpoints.
+
+At those endpoints eliminate the new central diagonal $f_*$ by a Schur
+complement. It has constant sign across each interval and diverges in magnitude.
+The complement converges to the direct sum of both limiting matrices. Thus
+the full negative count changes by two in absolute value. Every singular reduced
+matrix has nullity one by its tridiagonal recurrence. At least two distinct real
+roots must therefore lie in each interval.
+
+\sub{There is no degree left over}
+The original $D_n$ has $2n-p-1$ nonzero roots. The total count for $D_{2n}$ is
+\[
+ \underbrace{(2p-1)}_{\text{near zero}}+
+ \underbrace{1}_{\text{near }-1/\rho}+
+ \underbrace{2(2n-p-1)}_{\text{other intervals}}=4n-2=\degp D_{2n}.
+\]
+All the roots outside zero are consequently simple. All give $y>0$ for small
+enough $\eps$, including the root near $-1/\rho$ since $Y-k/\rho>0$.
+
+\newpage
+\pagehead{POLYNOMIAL CHOICES}{The factors that make induction work}
+\sub{Positive leading coefficient and $4\mid p$}
+For $p=4$ take $e=1$. For $p\ge8$ divisible by four take $e=2$. Put $z=x^2$
+and choose distinct small positive $\delta_j$. Factor
+\[
+ H(x)=1+c^2 z^{p-e}\prod_{j=1}^e(z-\delta_j)=P(x)Q(x).
+\]
+First put all $\delta_j=0$. The roots in $z$ of $1+c^2 z^p$ are simple, have
+common modulus $c^{-2/p}$ and avoid the imaginary axis. Group them by
+positive or negative real part. Each group is closed under conjugation, contains
+$p/2$ roots and yields a real factor with constant term one and leading coefficient
+$c$ in degree $p$ of $x$. Both factors are even. They remain real, even and coprime
+for small $\delta_j$, with leading coefficients as close to $c$ as needed.
+
+Consequently $C_0=(H-1)/x^2$ has order $p'-2$ at zero for $p'=2p-2e$.
+The other roots are $\pm\sqrt{\delta_j}$. The new leading sign at zero is
+negative for $4\to6$ and positive for $p\to 2p-4$ when $p\ge8$.
+
+\lab{Rank check.}
+It suffices to work at $\delta_j=0$. Differentiating $C_0$ in the coefficients of
+$A,B$ gives $UQ+VP$, where $\degp U,\degp V\le p-2$. This map is injective
+before truncation because $P,Q$ are coprime. If it vanishes through degree
+$2p-4$, then
+\[
+ UQ+VP=a_1 x^{2p-3}+a_2 x^{2p-2}.
+\]
+Write $\operatorname{lc}(P)$ for its leading coefficient. At each root $\xi$ of $P$ we have
+$P'(\xi)Q(\xi)=H'(\xi)=2p c^2 \xi^{2p-1}$. Lagrange interpolation gives
+\[
+ 0=[x^{p-1}]U
+  =\operatorname{lc}(P)\sum_{P(\xi)=0}\frac{U(\xi)}{P'(\xi)}
+  =\frac{\operatorname{lc}(P)}{2p c^2}\sum_{P(\xi)=0}
+    (a_1\xi^{-2}+a_2\xi^{-1}).
+\]
+The inverse first powers cancel in $\pm$ pairs. The inverse squares have real parts
+of one strict sign, so $a_1=0$. The truncated kernel has dimension at most one.
+There are $2p-2$ parameters and $2p-3$ output coefficients. Thus we have full
+row rank, also for the shorter truncation through degree $p'-2$.
+
+\sub{The step from six to eight}
+Here $c<0$. With $z=(-c)^{1/3}x^2$, take
+\[
+ P=1+2z+\tfrac32 z^2-z^3,\qquad Q=1-2z+\tfrac52 z^2-z^3.
+\]
+Both leading coefficients in $x$ are $c$ and $PQ=1+z^4(z-3/2)(z-5/2)$.
+The four other roots are real and simple. The new leading sign is positive.
+The factors are coprime since $P-Q=4z-z^2$ and neither $0$ nor $4$ is common.
+For the even part of $UQ+VP$, the two input polynomials in $z$ have degree
+at most two. Coprimality gives an injective map of dimension six onto all
+polynomials of degree at most five. For the odd part, remove $x$. The available
+$P$, $P-Q$, $z(P-Q)$ have respective initial degrees $0,1,2$. This gives all
+required coefficients through degree six in $x$.
+
+\newpage
+\pagehead{CONCLUSION}{Filling in every order}
+The seed on page 2 has positive leading coefficient and order four. Pages 3--5
+give regular chains of order six with negative coefficient, then eight with
+positive coefficient. Thereafter the rule preserves positivity and divisibility
+by four. In particular, for each integer $j\ge0$ the construction gives
+\[
+ p_j=4+4\cdot 2^j,\qquad \text{number of sites}=48\cdot 2^j .
+\]
+The number of pairs remains divisible by three throughout. At each step the
+small auxiliary parameters may depend on the preceding finite chain.
+
+\boxnote{\lab{One finite check} The script \texttt{first\_join.py} verifies the $4\to6$
+step on 24 sites with $\eps=\delta_1=10^{-3}$. The central $\alpha_*=10^{12}$
+makes the new link extremely weak. The script certifies order six, rank five and
+18 other simple positive roots. This illustrates the scale of a sufficient construction.}
+
+\sub{A local way to split off exactly the desired roots}
+Choose a regular chain of order $p$ at least as large as the requested order
+$r\ge2$. Write $m=p-2$ and $J_n=c t^m+O(t^{m+1})$. By full row rank, prescribe
+the coefficients of $J_n$ through degree $m$ to agree exactly with those of
+\[
+ B_\delta(t)=c\,t^{r-2}\prod_{\ell=1}^{p-r}(t-\ell\delta)
+\]
+for sufficiently small $\delta>0$. The links stay positive by continuity. At
+zero the order in $J_n$ is exactly $r-2$. The factors $t$ and $F$ bring the
+full order to $r$.
+
+To see what happens to the other $p-r$ roots, evaluate the adjusted function at
+$t=\delta x$. Analytic dependence on the controls gives, on bounded $x$-sets,
+\[
+ \delta^{-m} J_n(\delta x)
+ =c\,x^{r-2}\prod_{\ell=1}^{p-r}(x-\ell)+O(\delta).
+\]
+Every nonzero root on the right is simple and real, hence remains so for
+small positive $\delta$. All pre-existing simple roots persist in their own
+intervals, away from the second dimer root. The count exhausts the degree.
+This proves the proposed theorem under the stated ideal model.
+\hfill$\square$
+
+\sub{What a critical reader should check}
+\lab{The change of scale.} The central link goes to zero only in the auxiliary
+limit. The implicit function theorem uses a finite, strictly positive link for
+every final chain. The construction has no uniform lower bound on link values.
+
+\lab{The repeated roots.} Continuity of polynomial roots alone would allow two
+real roots to become a complex pair. The sign count on page 4 uses the same
+crossing direction in both copies and nullity one for the joined tridiagonal
+matrix. This is the step that protects the rest of the spectrum.
+
+\lab{The scope.} Fixed $k$ and $g$ are essential to the numerical values in this
+argument. The proof gives one family answering the existence question. It leaves
+open uniform bounds on the component range and practical precision.
+
+\vfill
+{\small\color{muted}\textbf{Sources and credit.} The circuit and its free ends come from C. E. Garza's
+\orig{researchSummary.pdf}{2019 circuit note}.
+The unpublished AI draft \emph{The crossing that stays put}, pp.~2--3, 6, 8, 17 and 21,
+supplies the reduction, rational seed, 42-site comparison and question. This
+follow-up is an AI-generated proof proposal. Priority has not been assessed.\par}
+
+\newpage
+\pagehead{COMPUTATIONAL SUPPLEMENT}{Three designs checked on 42 sites}
+These separate examples use the parameters of the earlier draft (p.~17),
+$k=52/3$, $Y=27$, $g=676/81$, $v=2080/81$ and $\rho=27/40$.
+All three have 20 joining capacitors. The values shown are dimensionless.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\sffamily Design & \sffamily Order & \sffamily Other roots & \sffamily Range of $h_i$ & \sffamily Max/min \\
+\midrule
+Draft, reconstructed &12 &30& $3.26964$ to $256\,303.15$ & $78\,388.82$\\
+Revised &12&30& $3.27040$ to $52.30097$ & $15.9922$\\
+Higher order &13&29& $2.76940$ to $55.92824$ & $20.1951$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\includegraphics[width=\linewidth]{spans.pdf}
+{\small\color{muted}Horizontal position shows $h_i$ on a logarithmic scale. Dots are staggered vertically
+to separate similar values. The lower rows show the two new designs.\par}
+
+\sub{How the verification works}
+\lab{1. Locate a solution.} Let $m=p-2$ and $f=(\coef{j}D_{21})_{j=1}^{m}$. The
+constant vanishes identically. Starting values, variable indices and root brackets
+are in \texttt{verify.py}. Five Newton steps rounded to a grid of $10^{-110}$ give
+a rational center $a$. Write $B=f'(a)^{-1}$ and $r_0=10^{-55}$.
+
+\lab{2. Prove it exists.} In the closed maximum-norm box of radius $r_0$ about $a$,
+$-2<\alpha_i<8$. Each diagonal polynomial has coefficient sum in absolute value
+below 16. The continuant bounds coefficients and first and second partials by
+$M=17^{20}$, since differentiation replaces a diagonal by $t+\rho t^2$ in the
+terms containing it. Exact arithmetic verifies
+\[
+ \|B f(a)\|_\infty<r_0/2,\quad
+ \|B\|_\infty m^2 M r_0<1/2,\quad
+ \left|\coef{m+1}D_{21}(a)\right|>mM r_0 .
+\]
+Hence $x\mapsto x-Bf(x)$ contracts the box into itself and the next coefficient
+cannot vanish. The box certifies existence, without estimating fabrication tolerances.
+
+\lab{3. Count every root.} Rational interval signs at fixed cuts give 13 roots
+below $t=0$ and 16 or 15 above, all with $y>0$. With the $p-1$ roots at zero,
+this exhausts degree 40. The second dimer root $y=107/81$ is a separate cut.
+The script checks the reduction against the full node determinant at
+each center by polynomial interpolation. The CSV reports approximate centers.
+
+\lab{Design search.} The search varied the links subject to the coefficient
+constraints and prescribed signs between successive real roots. Order 13 requires
+one more coefficient to vanish. The checks above start afresh from each candidate
+and do not depend on the search method or on a numerical eigensolver.
+\end{document}

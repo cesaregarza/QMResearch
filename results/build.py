@@ -13,6 +13,7 @@ NOTES = ROOT / "notes"
 DOCUMENTS = {
     "golden-ratio": (ROOT / "golden-ratio.pdf", 4),
     "circuit-crossing": (ROOT / "circuit-crossing.pdf", 4),
+    "all-real": (ROOT / "review" / "all-real.pdf", 7),
 }
 
 
